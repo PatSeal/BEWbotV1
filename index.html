@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple AI chatbot that runs in your browser with your own API key.">
+  <title>BEWbot</title>
+  <link rel="icon" href="data:,">
+  <script>
+    // Runs before the page is drawn, so dark mode does not flash white.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("bewbot.theme"); } catch (e) {}
+      var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = saved || (dark ? "dark" : "light");
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>BEWbot</h1>
+      <span id="model-label" class="model-label"></span>
+    </div>
+    <nav class="actions" aria-label="Chat controls">
+      <button type="button" id="new-chat" class="quiet">New chat</button>
+      <button type="button" id="theme" class="quiet"></button>
+      <button type="button" id="open-settings" class="quiet">Settings</button>
+    </nav>
+  </header>
+
+  <p id="setting-notice" class="notice" role="alert" hidden></p>
+
+  <main id="scroller">
+    <div id="empty" class="empty">
+      <h2 id="empty-title"></h2>
+      <p id="empty-text"></p>
+      <button type="button" id="empty-action" class="primary">Add your API key</button>
+    </div>
+    <div id="log" class="log" role="log" aria-label="Conversation"></div>
+  </main>
+
+  <form id="composer" class="composer">
+    <div class="composer-box">
+      <label for="input" class="sr-only">Message</label>
+      <textarea id="input" rows="1" placeholder="Type a message"></textarea>
+      <button type="submit" id="send" class="primary">Send</button>
+    </div>
+  </form>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form id="settings-form" novalidate>
+      <h2 id="settings-title">Settings</h2>
+      <p id="file-note" class="help file-note" hidden>Greyed-out boxes are set in setting/setting.js. Change them there, then reload.</p>
+
+      <div class="field">
+        <label for="provider">AI provider</label>
+        <select id="provider">
+          <option value="openai">OpenAI</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="custom">Other (OpenAI-compatible)</option>
+        </select>
+      </div>
+
+      <div class="field" id="url-field">
+        <label for="base-url">API address</label>
+        <input id="base-url" type="url" placeholder="http://localhost:11434/v1" autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label for="api-key">API key</label>
+        <input id="api-key" type="password" autocomplete="off" spellcheck="false" aria-describedby="key-help">
+        <p id="key-help" class="help">Sent only to the provider above, straight from your browser.</p>
+        <label class="check"><input id="remember" type="checkbox"> Remember the key on this device</label>
+      </div>
+
+      <div class="field">
+        <label for="model">Model</label>
+        <div class="row">
+          <input id="model" type="text" list="model-list" placeholder="Model name" autocomplete="off" spellcheck="false">
+          <button type="button" id="load-models">Load models</button>
+        </div>
+        <datalist id="model-list"></datalist>
+        <p id="model-status" class="help" role="status">Load the list, then pick a chat model or type its name.</p>
+      </div>
+
+      <div class="field">
+        <label for="instructions">Bot instructions (optional)</label>
+        <textarea id="instructions" rows="5" placeholder="Example: You are a friendly assistant for a book shop. Keep answers short."></textarea>
+      </div>
+
+      <p id="settings-error" class="form-error" role="alert"></p>
+
+      <div class="dialog-actions">
+        <button type="button" id="delete-key" class="quiet danger">Delete saved key</button>
+        <button type="button" id="cancel-settings">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Your own settings. The file is optional; the lines around it notice typing mistakes in it. -->
+  <script>
+    window.settingFileFailed = function () { window.BEWBOT_SETTING_BROKEN = true; };
+    window.addEventListener("error", window.settingFileFailed);
+  </script>
+  <script src="setting/setting.js"></script>
+  <script>window.removeEventListener("error", window.settingFileFailed);</script>
+
+  <script src="markdown.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
