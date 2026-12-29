@@ -312,7 +312,106 @@
     input.focus();
   }
 
-  $("attach").addEventListener("click", () => $("file-input").click());
+  // ---------- Attached folders ----------
+  // A folder's text files are joined into one attachment. Its pictures and other media are attached as usual.
+  const MAX_FOLDER_TEXT = 500e3;
+  const SKIP_FOLDERS = new Set(["node_modules", ".git", ".svn", ".hg", ".idea", ".vs", ".vscode", ".next", ".nuxt", ".cache",
+    ".gradle", ".venv", "venv", "__pycache__", "dist", "build", "out", "target", "coverage"]);
+  const SKIP_FILES = /^(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|composer\.lock|poetry\.lock|cargo\.lock|thumbs\.db|desktop\.ini|\.ds_store)$|\.(min\.(js|css)|map)$/i;
+  const PRIVATE_FILES = /^\.env(?!\.(example|sample|template)$)|^(\.npmrc|\.netrc|\.pgpass|\.git-credentials|credentials(\.json)?|secrets?\.\w+)$|^id_(rsa|dsa|ecdsa|ed25519)$|\.(pem|key|pfx|p12|jks|keystore|kdbx|ppk)$/i;
+
+  // Lists a dropped folder without opening the folders that are skipped.
+  async function listFolder(entry, folder = entry.name) {
+    const found = [];
+    const reader = entry.createReader();
+    while (true) {
+      // The browser hands over the contents in parts.
+      const part = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+      if (!part.length) return found;
+      for (const item of part) {
+        const path = `${folder}/${item.name}`;
+        if (item.isDirectory) {
+          if (!SKIP_FOLDERS.has(item.name.toLowerCase())) found.push(...await listFolder(item, path));
+        } else {
+          found.push({ path, file: await new Promise((resolve, reject) => item.file(resolve, reject)) });
+        }
+      }
+    }
+  }
+
+  // files: [{ path: "my-app/src/a.js", file }]
+  async function addFolder(files) {
+    if (!files.length) {
+      $("composer-error").textContent = "This folder is empty, or has only files that BEWbot skips.";
+      return;
+    }
+    const chat = active;
+    const name = files[0].path.split("/")[0];
+    const wanted = files.filter(({ path, file }) => !SKIP_FILES.test(file.name)
+      && !path.split("/").slice(1, -1).some((part) => SKIP_FOLDERS.has(part.toLowerCase())));
+    wanted.sort((a, b) => a.path.localeCompare(b.path));
+    $("mode-hint").textContent = "Reading the folder…";
+
+    const texts = [];
+    const media = [];
+    const left = { secret: 0, large: 0, other: 0 };
+    let size = 0;
+    for (const { path, file } of wanted) {
+      if (PRIVATE_FILES.test(file.name)) { left.secret++; continue; }
+      if (/^(image|audio|video)\/|^application\/pdf$/.test(file.type) && file.type !== "image/svg+xml") { media.push(file); continue; }
+      try {
+        // A look at the start is enough to recognise most files that are not text.
+        if (new Uint8Array(await file.slice(0, 1000).arrayBuffer()).includes(0)) { left.other++; continue; }
+        if (size + file.size > MAX_FOLDER_TEXT) { left.large++; continue; }
+        const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+        size += file.size;
+        texts.push(`--- ${path} ---\n${text}`);
+      } catch { left.other++; }
+    }
+    if (chat !== active) return;
+
+    const problems = [];
+    const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+    const room = MAX_FILES - attached.length;
+    if (texts.length && room < 1) problems.push(`You can attach up to ${MAX_FILES} files and folders.`);
+    else if (texts.length) {
+      const text = texts.join("\n\n");
+      const tokens = Math.max(1, Math.round(text.length / 4000));
+      attached = [...attached, {
+        name, kind: "text", type: "text/plain", text, folder: true,
+        note: `${count(texts.length, "file", "files")}, about ${tokens},000 tokens`,
+      }];
+    }
+    // All or none, because the first few pictures of many would be a random choice.
+    let mediaProblem = "";
+    if (media.length && media.length <= MAX_FILES - attached.length) {
+      await addFiles(media);
+      mediaProblem = $("composer-error").textContent;
+      if (chat !== active) return;
+    } else if (media.length) {
+      problems.push(`${count(media.length, "image or media file was", "images and media files were")} left out, because a message can hold ${MAX_FILES} attachments.`);
+    }
+    if (left.secret) problems.push(`${count(left.secret, "file", "files")} left out: may hold passwords or keys.`);
+    if (left.large) problems.push(`${count(left.large, "file", "files")} left out: over the 500 KB limit for a folder.`);
+    if (left.other) problems.push(`${count(left.other, "file", "files")} left out: not a type BEWbot can read.`);
+    if (!wanted.length) problems.push("This folder has only files that BEWbot skips.");
+    $("composer-error").textContent = [mediaProblem, ...problems].filter(Boolean).join(" ");
+    renderComposer();
+    input.focus();
+  }
+
+  $("attach-files").addEventListener("click", () => {
+    $("attach-menu").hidePopover();
+    $("file-input").click();
+  });
+  $("attach-folder").addEventListener("click", () => {
+    $("attach-menu").hidePopover();
+    $("folder-input").click();
+  });
+  $("folder-input").addEventListener("change", (event) => {
+    addFolder([...event.target.files].map((file) => ({ path: file.webkitRelativePath || file.name, file })));
+    event.target.value = "";
+  });
   $("file-input").addEventListener("change", (event) => {
     addFiles([...event.target.files]);
     event.target.value = "";
@@ -330,8 +429,28 @@
     document.body.classList.remove("dropping");
     if (!hasFiles(event)) return;
     event.preventDefault();
-    addFiles([...event.dataTransfer.files]);
+    dropFiles([...event.dataTransfer.items]);
   });
+
+  async function dropFiles(items) {
+    // These must all be read at once: the browser forgets them after the first wait.
+    const dropped = items.filter((item) => item.kind === "file")
+      .map((item) => ({ entry: item.webkitGetAsEntry?.(), file: item.getAsFile() }));
+    const folders = dropped.filter(({ entry }) => entry?.isDirectory);
+    const files = dropped.filter(({ entry, file }) => !entry?.isDirectory && file).map(({ file }) => file);
+    const chat = active;
+    const problems = [];
+    const note = () => { if ($("composer-error").textContent) problems.push($("composer-error").textContent); };
+    if (files.length) { await addFiles(files); note(); }
+    for (const { entry } of folders) {
+      let found;
+      try { found = await listFolder(entry); } catch { problems.push(`"${entry.name}" could not be read.`); continue; }
+      if (chat !== active) return;
+      await addFolder(found);
+      note();
+    }
+    if (chat === active) $("composer-error").textContent = problems.join(" ");
+  }
 
   // ---------- Drawing: conversation ----------
   const scroller = $("scroller");
@@ -340,6 +459,7 @@
   let links = []; // object URLs in use by the open conversation
   let tail = null; // the reply being written, or the last problem
   let draftQueued = false;
+  let draftPause = 0;
 
   const nearEnd = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
   const scrollToEnd = () => { scroller.scrollTop = scroller.scrollHeight; };
@@ -359,15 +479,16 @@
   }
 
   function fileChip(file, url) {
-    const chip = element("div", "file");
+    const chip = element("div", file.folder ? "file folder" : "file");
     if (file.kind === "image") {
       const picture = element("img");
       picture.src = url;
       picture.alt = "";
       chip.append(picture);
     }
-    const name = element("span", "", file.name);
-    name.title = file.name;
+    const label = file.note ? `${file.name} (${file.note})` : file.name;
+    const name = element("span", "", label);
+    name.title = label;
     chip.append(name);
     return chip;
   }
@@ -469,10 +590,13 @@
   function scheduleDraft() {
     if (draftQueued) return;
     draftQueued = true;
-    requestAnimationFrame(() => {
+    // Long replies take longer to draw, so a slow PC draws them less often and stays usable.
+    setTimeout(() => requestAnimationFrame(() => {
+      const started = performance.now();
       draftQueued = false;
       drawDraft();
-    });
+      draftPause = Math.min((performance.now() - started) * 4, 1000);
+    }), draftPause);
   }
 
   function renderLog() {
@@ -659,10 +783,33 @@
   $("new-chat").addEventListener("click", newChat);
   $("search").addEventListener("input", renderSide);
 
-  $("chat-menu").addEventListener("beforetoggle", () => {
-    const place = $("chat-menu-button").getBoundingClientRect();
-    $("chat-menu").style.top = place.bottom + 4 + "px";
-    $("chat-menu").style.left = Math.max(8, Math.min(place.left, innerWidth - 170)) + "px";
+  function setUpMenu(menu, opener, place) {
+    const move = () => place(opener.getBoundingClientRect(), menu.style);
+    if ("popover" in HTMLElement.prototype) {
+      menu.addEventListener("beforetoggle", move);
+      return;
+    }
+    // Older browsers, such as the last ones for Windows 7 and 8.1, need the menu opened by hand.
+    const show = (open) => {
+      menu.hidden = !open;
+      opener.setAttribute("aria-expanded", String(open));
+    };
+    menu.hidePopover = () => show(false);
+    show(false);
+    opener.addEventListener("click", () => { move(); show(menu.hidden); });
+    document.addEventListener("click", (event) => {
+      if (!menu.contains(event.target) && !opener.contains(event.target)) show(false);
+    });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") show(false); });
+  }
+
+  setUpMenu($("chat-menu"), $("chat-menu-button"), (place, style) => {
+    style.top = place.bottom + 4 + "px";
+    style.left = Math.max(8, Math.min(place.left, innerWidth - 170)) + "px";
+  });
+  setUpMenu($("attach-menu"), $("attach"), (place, style) => {
+    style.bottom = innerHeight - place.top + 4 + "px";
+    style.left = place.left + "px";
   });
   $("pin-chat").addEventListener("click", () => {
     $("chat-menu").hidePopover();

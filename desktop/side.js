@@ -12,6 +12,7 @@
   let current = "terminal"; // "terminal" or one of the sites
 
   for (const node of document.querySelectorAll(".desktop-only")) node.hidden = false;
+  document.documentElement.classList.toggle("light-mode", desktop.light);
 
   // ---------- Showing and hiding ----------
   function open() {
@@ -36,7 +37,9 @@
       site.view.classList.toggle("current", site === item);
       site.tab.firstChild.setAttribute("aria-pressed", site === item);
     }
+    if (desktop.light) for (const site of sites) if (site !== item) sleep(site);
     if (item !== "terminal") {
+      if (item.asleep) wake(item);
       item.tab.scrollIntoView({ block: "nearest", inline: "nearest" });
       drawSite();
     }
@@ -118,6 +121,14 @@
     site.tab.append(name, shut);
     $("site-tabs").append(site.tab);
 
+    createView(site);
+    sites.push(site);
+    select(site);
+    if (url) go(site, url);
+    else $("site-address").focus();
+  }
+
+  function createView(site) {
     const view = document.createElement("webview");
     site.view = view;
     view.setAttribute("partition", "persist:sites");
@@ -138,11 +149,21 @@
       site.problem = `This page could not be opened. Check the address and your connection. (${event.errorDescription || event.errorCode})`;
       drawSite();
     });
+  }
 
-    sites.push(site);
-    select(site);
-    if (url) go(site, url);
-    else $("site-address").focus();
+  // In light mode, a website in the background is closed to free memory, and loads again when its tab is opened.
+  function sleep(site) {
+    if (site.asleep || !site.ready || site.view.isCurrentlyAudible()) return;
+    site.view.remove();
+    site.ready = site.loading = false;
+    site.asleep = true;
+  }
+
+  function wake(site) {
+    site.asleep = false;
+    createView(site);
+    site.view.classList.add("current");
+    go(site, site.url);
   }
 
   function go(site, url) {

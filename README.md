@@ -3,7 +3,7 @@
 An AI chat app that runs in your browser, or as a Windows app. Add your own API key, choose a model and start.
 
 - Chat with many conversations, saved in a side panel with search, pin and rename
-- Attach images, music, video, PDF files and text files
+- Attach images, music, video, PDF files, text files and whole folders
 - Create images, sound and video
 - Use OpenAI, OpenRouter, Hugging Face, Claude or any OpenAI-compatible provider
 
@@ -47,7 +47,11 @@ npm run app
 
 The first run downloads Electron, which is over 100 MB.
 
-To make an installer, run `npm run build`. It appears in the `dist` folder as `BEWbot-Setup-1.1.0.exe`. The installer is not signed, so Windows may show a warning before it opens.
+To make an installer, run `npm run build`. It appears in the `dist` folder as `BEWbot-Setup-1.2.0.exe`. The installer is not signed, so Windows may show a warning before it opens.
+
+**Slow PCs**
+
+Light mode uses less memory. It turns off graphics acceleration and keeps only one website open at a time, so other website tabs load again when you return to them. It turns itself on for PCs with less than 6 GB of memory or no more than 2 processor cores. To change it, use **View > Light mode**.
 
 **Command window**
 
@@ -89,6 +93,10 @@ You can create:
 | Claude | No | No | No |
 | Other | Depends | Depends | No |
 
+- **Folders:** click **+**, then **Folder**, or drop a folder on the page. It works with every provider.
+  - Up to 500 KB of text is sent. Images and media are added too, if they all fit in the limit of 10 attachments.
+  - Folders such as `node_modules`, `.git` and `dist` are skipped. So are files that usually hold passwords or keys, such as `.env`, but check the folder yourself first.
+  - The folder is sent again with every message in that chat, and your provider charges for it each time. Start a new chat when you no longer need it.
 - **Create** something with the menu under the message box. For an image, you can attach a picture to change it (not with Hugging Face).
 - **Sound** means speech: an AI voice reads your words. **Listen**, under a reply, reads that reply aloud.
 - **Video** can take several minutes. Keep the page open until it is ready.
@@ -97,6 +105,16 @@ You can create:
 - An "Other" provider must allow requests from web pages (CORS).
 
 Your provider charges you for what you use. Images and video usually cost more than chat.
+
+## Old or slow PCs
+
+| Your PC | Use |
+| --- | --- |
+| 64-bit Windows 10 or 11 | The Windows app or the web page |
+| Windows 7 or 8.1, or 32-bit Windows | The web page, in Chrome 109 or Firefox 115 or later |
+| Very little memory | The web page, with other tabs closed |
+
+The web page has no commands or websites panel. The AI itself runs at your provider, so a slow PC does not make replies slower to write. Windows 7 and 8.1 no longer get security updates, so avoid keeping a key on them.
 
 ## The setting folder
 
@@ -123,6 +141,7 @@ Git ignores `setting.js`, so your key is not uploaded with the project. If you p
 
 | File | What it does |
 | --- | --- |
+| `HANDOFF.md` | Short guide for users and for whoever continues the project |
 | `index.html` | Page structure |
 | `style.css` | Layout and colours |
 | `app.js` | Conversations, message box and Settings screen |

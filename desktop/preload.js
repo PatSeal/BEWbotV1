@@ -4,6 +4,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("bewbotDesktop", {
+  light: process.argv.includes("--bewbot-light"),
   start: (shell, columns, rows) => ipcRenderer.invoke("terminal:start", shell, columns, rows),
   write: (shell, text) => ipcRenderer.send("terminal:write", shell, text),
   resize: (shell, columns, rows) => ipcRenderer.send("terminal:resize", shell, columns, rows),

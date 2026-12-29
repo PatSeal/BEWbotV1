@@ -131,15 +131,16 @@
       ? "This command contains hidden characters, so BEWbot will not run it."
       : "It could change or delete files. Only run it if you understand what it does.";
     $("command-ok").disabled = hidden;
-    $("run-command").returnValue = "";
     $("run-command").showModal();
     $("command-cancel").focus();
   }
 
-  $("run-command").addEventListener("close", async () => {
+  $("run-command").addEventListener("submit", async (event) => {
+    event.preventDefault();
     const job = waiting;
     waiting = null;
-    if ($("run-command").returnValue !== "ok" || !job) return;
+    $("run-command").close();
+    if (event.submitter !== $("command-ok") || !job) return;
     const isNew = !sessions.get(job.name)?.alive;
     const { terminal } = await show(job.name);
     if (isNew) await ready(terminal);
@@ -155,7 +156,7 @@
       const timer = setInterval(() => {
         const screen = terminal.buffer.active;
         const line = screen.getLine(screen.baseY + screen.cursorY)?.translateToString(true) || "";
-        if (!/>\s*$/.test(line) && Date.now() - started < 10000) return;
+        if (!/>\s*$/.test(line) && Date.now() - started < 30000) return;
         clearInterval(timer);
         resolve();
       }, 100);

@@ -126,12 +126,14 @@ main { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable both-e
 .thinking { color: var(--muted); animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .thinking { animation: none; } }
+.light-mode .thinking { animation: none; }
 
 /* Attached files */
 .files { display: flex; flex-wrap: wrap; gap: 8px; }
 .files:empty { display: none; }
 .file { display: flex; align-items: center; gap: 8px; max-width: 240px; min-height: 36px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 14px; }
 .file img { width: 40px; height: 40px; margin-left: -4px; border-radius: 5px; object-fit: cover; }
+.file.folder { max-width: 100%; }
 .file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file button { min-height: 28px; margin-right: -6px; padding: 0 6px; border: 0; background: none; color: var(--muted); font-size: 13px; }
 .file button:hover { color: var(--text); }

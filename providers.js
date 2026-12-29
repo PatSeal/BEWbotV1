@@ -201,7 +201,7 @@
     const parts = [];
     for (const file of files) {
       if (file.kind === "text") {
-        parts.push({ type: "text", text: `File "${file.name}":\n\n${file.text}` });
+        parts.push({ type: "text", text: `${file.folder ? "Folder" : "File"} "${file.name}":\n\n${file.text}` });
         continue;
       }
       const wrong = fileProblem(conn.provider, file.kind, file.type);

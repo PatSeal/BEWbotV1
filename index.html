@@ -82,8 +82,13 @@
       <div class="composer-box">
         <div id="attached" class="files"></div>
         <div class="composer-row">
-          <button type="button" id="attach" class="icon" aria-label="Attach files" title="Attach files"><svg><use href="#i-plus"/></svg></button>
+          <button type="button" id="attach" class="icon" popovertarget="attach-menu" aria-label="Attach" title="Attach"><svg><use href="#i-plus"/></svg></button>
+          <div id="attach-menu" class="menu" popover>
+            <button type="button" id="attach-files">Files</button>
+            <button type="button" id="attach-folder">Folder</button>
+          </div>
           <input id="file-input" type="file" multiple hidden>
+          <input id="folder-input" type="file" webkitdirectory hidden>
           <label for="input" class="sr-only">Message</label>
           <textarea id="input" rows="1"></textarea>
           <button type="submit" id="send" class="icon send"><svg><use id="send-icon" href="#i-up"/></svg></button>

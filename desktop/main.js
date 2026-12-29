@@ -1,7 +1,7 @@
 // The Windows app: shows the same page as the website, and adds a command window.
 "use strict";
 
-const { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, session, shell } = require("electron");
 const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -11,6 +11,48 @@ const pty = require("node-pty");
 
 const ROOT = path.join(__dirname, "..");
 const HOME = "app://bewbot";
+
+// ---------- Light mode, for slow PCs ----------
+// It uses less memory: no graphics acceleration, no spare processes, and only one open website at a time.
+// It turns itself on for PCs with little memory or few processor cores, unless the person chose otherwise.
+const lightFile = () => path.join(app.getPath("userData"), "light-mode.json");
+
+function readLightChoice() {
+  try {
+    const choice = JSON.parse(fs.readFileSync(lightFile(), "utf8"));
+    if (typeof choice === "boolean") return choice;
+  } catch { /* not chosen yet */ }
+  return os.totalmem() < 6 * 1024 ** 3 || os.cpus().length <= 2;
+}
+
+const light = readLightChoice();
+if (light) {
+  app.commandLine.appendSwitch("disable-gpu");
+  app.commandLine.appendSwitch("disable-features", "SpareRendererForSitePerProcess");
+  app.commandLine.appendSwitch("renderer-process-limit", "2");
+}
+
+async function chooseLight(item) {
+  try {
+    fs.writeFileSync(lightFile(), JSON.stringify(item.checked));
+  } catch {
+    item.checked = !item.checked;
+    dialog.showErrorBox("BEWbot", "Your choice could not be saved.");
+    return;
+  }
+  if (item.checked === light) return;
+  const { response } = await dialog.showMessageBox({
+    type: "question",
+    message: "Restart BEWbot to change light mode?",
+    detail: "Restarting stops any reply or command that is still running.",
+    buttons: ["Restart now", "Later"],
+    defaultId: 0,
+    cancelId: 1,
+  });
+  if (response !== 0) return;
+  app.relaunch();
+  app.quit();
+}
 
 // Only these files can be loaded by the page.
 const FILES = {
@@ -146,6 +188,7 @@ function openWindow() {
       sandbox: true,
       nodeIntegration: false,
       webviewTag: true, // websites in the side panel
+      additionalArguments: light ? ["--bewbot-light"] : [],
     },
   });
   window.once("ready-to-show", () => window.show());
@@ -201,6 +244,8 @@ const menu = Menu.buildFromTemplate([
   {
     label: "View",
     submenu: [
+      { label: "Light mode (for slow PCs)", type: "checkbox", checked: light, click: chooseLight },
+      { type: "separator" },
       { role: "reload" },
       { type: "separator" },
       { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" },
