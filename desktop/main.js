@@ -20,6 +20,7 @@ const FILES = {
   "/chats.js": "chats.js",
   "/markdown.js": "markdown.js",
   "/providers.js": "providers.js",
+  "/desktop/side.js": "desktop/side.js",
   "/desktop/terminal.js": "desktop/terminal.js",
   "/desktop/terminal.css": "desktop/terminal.css",
   "/vendor/xterm.js": "node_modules/@xterm/xterm/lib/xterm.js",
@@ -121,6 +122,13 @@ function closeShells() {
 }
 
 // ---------- Window ----------
+const SITES = "persist:sites"; // Websites keep their sign-ins here, apart from BEWbot's own data.
+const isWebsite = (url) => /^https?:\/\//i.test(url);
+
+ipcMain.on("site:outside", (event, url) => {
+  if (isOurPage(event) && typeof url === "string" && isWebsite(url)) shell.openExternal(url);
+});
+
 let window = null;
 
 function openWindow() {
@@ -137,14 +145,34 @@ function openWindow() {
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
+      webviewTag: true, // websites in the side panel
     },
   });
   window.once("ready-to-show", () => window.show());
 
-  // Links open in the person's own browser. The app never leaves its own page.
-  window.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:\/\//.test(url)) shell.openExternal(url);
+  // Links open in the side panel. The app never leaves its own page.
+  const page = window.webContents;
+  const openAtSide = ({ url }) => {
+    if (isWebsite(url) && !page.isDestroyed()) page.send("site:open", url);
     return { action: "deny" };
+  };
+  page.setWindowOpenHandler(openAtSide);
+
+  // Websites get no access to BEWbot, the command window or the computer.
+  page.on("will-attach-webview", (event, preferences, params) => {
+    delete preferences.preload;
+    preferences.nodeIntegration = false;
+    preferences.nodeIntegrationInSubFrames = false;
+    preferences.contextIsolation = true;
+    preferences.sandbox = true;
+    preferences.webSecurity = true;
+    if (params.partition !== SITES || !isWebsite(params.src)) event.preventDefault();
+  });
+  page.on("did-attach-webview", (event, site) => {
+    site.setWindowOpenHandler(openAtSide);
+    const onlyWebsites = (details) => { if (!isWebsite(details.url)) details.preventDefault(); };
+    site.on("will-frame-navigate", onlyWebsites);
+    site.on("will-redirect", onlyWebsites);
   });
   window.webContents.on("will-navigate", (event, url) => {
     if (url !== HOME + "/") event.preventDefault();
@@ -194,6 +222,10 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     session.defaultSession.setPermissionRequestHandler((page, permission, answer) =>
       answer(["clipboard-sanitized-write", "fullscreen"].includes(permission)));
+    // Websites cannot use the camera, microphone, location or notifications.
+    const sites = session.fromPartition(SITES);
+    sites.setPermissionRequestHandler((site, permission, answer) => answer(permission === "fullscreen"));
+    sites.setPermissionCheckHandler(() => false);
     prepareSettingFolder();
     Menu.setApplicationMenu(menu);
     servePage();

@@ -27,6 +27,11 @@
     <symbol id="i-more" viewBox="0 0 20 20"><path d="M4.5 10h.01M10 10h.01M15.5 10h.01" stroke-width="2.6"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 20 20"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M6 8l2.5 2L6 12M10.5 12.5H14"/></symbol>
+    <symbol id="i-side" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M12 3.5v13"/></symbol>
+    <symbol id="i-back" viewBox="0 0 20 20"><path d="M16 10H4M9 5l-5 5 5 5"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3v3.5h-3.5"/></symbol>
+    <symbol id="i-outside" viewBox="0 0 20 20"><path d="M11 4h5v5M16 4l-7 7M8 5H5.5A1.5 1.5 0 0 0 4 6.500v8A1.500 1.500 0 0 0 5.500 16h8a1.500 1.500 0 0 0 1.500-1.500V12"/></symbol>
     <symbol id="i-theme" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></symbol>
   </svg>
 
@@ -58,7 +63,7 @@
         <button type="button" id="rename-chat">Rename</button>
         <button type="button" id="delete-chat" class="danger">Delete</button>
       </div>
-      <button type="button" id="open-terminal" class="icon desktop-only" aria-label="Command window" title="Command window" aria-expanded="false" hidden><svg><use href="#i-terminal"/></svg></button>
+      <button type="button" id="toggle-panel" class="icon desktop-only" aria-label="Commands and websites" title="Commands and websites" aria-expanded="false" hidden><svg><use href="#i-side"/></svg></button>
     </header>
 
     <p id="setting-notice" class="notice" role="alert" hidden></p>
@@ -91,21 +96,41 @@
         <button type="button" id="model-label" class="model-label" title="Change the model"></button>
       </div>
     </form>
+  </div>
 
-    <!-- Only used by the Windows app -->
-    <section id="terminal-panel" class="terminal-panel" aria-label="Command window" hidden>
-      <div class="terminal-top">
+  <!-- Only used by the Windows app -->
+  <section id="side-panel" class="side-panel" aria-label="Commands and websites" hidden>
+    <div id="panel-edge" class="panel-edge" role="separator" aria-orientation="vertical" aria-label="Panel width" tabindex="0"></div>
+    <div class="panel-tabs">
+      <button type="button" id="terminal-tab" class="panel-tab-name" aria-pressed="true"><svg><use href="#i-terminal"/></svg>Commands</button>
+      <div id="site-tabs" class="site-tabs"></div>
+      <button type="button" id="new-site" class="icon" aria-label="Open a website" title="Open a website"><svg><use href="#i-plus"/></svg></button>
+      <button type="button" id="close-panel" class="icon" aria-label="Hide panel" title="Hide panel"><svg><use href="#i-side"/></svg></button>
+    </div>
+    <div id="terminal-view" class="panel-view">
+      <div class="panel-bar">
         <label for="shell" class="sr-only">Command window type</label>
         <select id="shell">
           <option value="cmd">Command Prompt</option>
           <option value="powershell">PowerShell</option>
         </select>
         <button type="button" id="share-output">Add output to message</button>
-        <button type="button" id="close-terminal">Hide</button>
       </div>
       <div id="terminals" class="terminals"></div>
-    </section>
-  </div>
+    </div>
+    <div id="site-view" class="panel-view" hidden>
+      <form id="site-form" class="panel-bar">
+        <button type="button" id="site-back" class="icon" aria-label="Back" title="Back"><svg><use href="#i-back"/></svg></button>
+        <button type="button" id="site-forward" class="icon" aria-label="Forward" title="Forward"><svg><use href="#i-forward"/></svg></button>
+        <button type="button" id="site-reload" class="icon" aria-label="Reload" title="Reload"><svg><use href="#i-reload"/></svg></button>
+        <input id="site-address" type="text" aria-label="Website address or search" placeholder="Website address or search" autocomplete="off" spellcheck="false">
+        <button type="button" id="site-outside" class="icon" aria-label="Open in your browser" title="Open in your browser"><svg><use href="#i-outside"/></svg></button>
+      </form>
+      <p id="site-problem" class="site-note" role="alert" hidden></p>
+      <p id="site-start" class="site-note">Type an address above, such as example.com or localhost:3000.</p>
+      <div id="site-pages" class="site-pages"></div>
+    </div>
+  </section>
 
   <dialog id="run-command" aria-labelledby="command-title">
     <form method="dialog">
@@ -227,6 +252,7 @@
   <script src="markdown.js"></script>
   <script src="providers.js"></script>
   <script src="chats.js"></script>
+  <script src="desktop/side.js"></script>
   <script src="desktop/terminal.js"></script>
   <script src="app.js"></script>
 </body>

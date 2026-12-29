@@ -12,8 +12,6 @@
   let current = "cmd";
   let loading = null;
 
-  for (const node of document.querySelectorAll(".desktop-only")) node.hidden = false;
-
   function addFile(tag, details) {
     return new Promise((resolve, reject) => {
       const node = Object.assign(document.createElement(tag), details);
@@ -74,8 +72,7 @@
 
   async function show(name) {
     current = name;
-    $("terminal-panel").hidden = false;
-    $("open-terminal").setAttribute("aria-expanded", "true");
+    window.SidePanel.showTerminal();
     $("shell").value = name;
     await load();
     const session = sessions.get(name) || createSession(name);
@@ -86,12 +83,6 @@
     return session;
   }
 
-  function hide() {
-    $("terminal-panel").hidden = true;
-    $("open-terminal").setAttribute("aria-expanded", "false");
-    $("input").focus();
-  }
-
   desktop.onData((name, data) => sessions.get(name)?.terminal.write(data));
   desktop.onExit((name) => {
     const session = sessions.get(name);
@@ -100,11 +91,9 @@
     session.terminal.writeln("\r\nThis window has closed. Press Enter to open it again.");
   });
 
-  $("open-terminal").addEventListener("click", () => ($("terminal-panel").hidden ? show(current) : hide()));
-  $("close-terminal").addEventListener("click", hide);
   $("shell").addEventListener("change", () => show($("shell").value));
   new ResizeObserver(() => {
-    if (!$("terminal-panel").hidden) sessions.get(current)?.fit.fit();
+    if ($("terminals").offsetWidth) sessions.get(current)?.fit.fit();
   }).observe($("terminals"));
 
   // Puts the selected text, or else the last lines, in the message box. The person still has to send it.
@@ -174,6 +163,7 @@
   }
 
   window.CommandWindow = {
+    show: () => show(current),
     instructions: "The person is using BEWbot on Windows, which has a command window. If a command would help, " +
       "write it in a code block marked cmd or powershell, one complete command per block, and say what it does. " +
       "They choose whether to run it. You cannot run it yourself, and you only see the output if they send it to you.",

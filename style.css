@@ -177,15 +177,39 @@ button.send:hover { background: var(--accent); filter: brightness(1.1); }
 .form-error { color: var(--danger); }
 .composer .form-error:not(:empty) { padding: 0 4px 6px; }
 
-/* Command window (Windows app only) */
-#open-terminal { margin-left: auto; }
-.terminal-panel { flex: none; display: flex; flex-direction: column; height: 40%; min-height: 180px; background: #101113; border-top: 1px solid var(--line); }
-.terminal-top { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--side); }
-.terminal-top select { margin-right: auto; }
-.terminal-top > * { min-height: 32px; padding: 3px 10px; border: 0; border-radius: 8px; background: none; }
-.terminal-top > *:hover { background: var(--raised); }
-.terminal-top option { background: var(--surface); }
-.terminals { flex: 1; min-height: 0; overflow: hidden; padding: 6px 4px 6px 12px; }
+/* Commands and websites at the side (Windows app only) */
+#toggle-panel { margin-left: auto; }
+#toggle-panel[aria-expanded="true"] { display: none; }
+.side-panel { position: relative; flex: none; display: flex; flex-direction: column; min-width: 0; background: var(--side); border-left: 1px solid var(--line); }
+.panel-edge { position: absolute; inset: 0 auto 0 -4px; z-index: 1; width: 8px; cursor: col-resize; touch-action: none; }
+.panel-edge:is(:hover, :focus-visible), .resizing .panel-edge { background: var(--accent); opacity: .5; outline: none; }
+.resizing webview { pointer-events: none; }
+.panel-tabs { display: flex; align-items: center; gap: 4px; padding: 8px 8px 4px 12px; }
+.panel-tabs .icon { width: 32px; min-height: 32px; }
+#close-panel { margin-left: auto; }
+.site-tabs { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.panel-tab { flex: 0 0 auto; display: flex; align-items: center; max-width: 170px; border-radius: 8px; }
+.panel-tab-name { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 10px; border: 0; background: none; color: var(--muted); font-size: 14px; }
+.panel-tab .panel-tab-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.panel-tab-close { min-height: 28px; padding: 0 9px 0 3px; border: 0; background: none; color: var(--muted); }
+.panel-tab-close:hover { color: var(--text); }
+:is(.panel-tab-name, .panel-tab):hover, .panel-tab-name[aria-pressed="true"], .panel-tab:has([aria-pressed="true"]) { background: var(--raised); color: var(--text); }
+.panel-tab-name svg { width: 17px; height: 17px; }
+.panel-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.panel-bar { display: flex; align-items: center; gap: 4px; padding: 4px 8px 8px 12px; border-bottom: 1px solid var(--line); }
+.panel-bar .icon { width: 32px; min-height: 32px; }
+.panel-bar input { flex: 1; min-width: 0; min-height: 32px; margin: 0 4px; padding: 3px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px; }
+.panel-bar select { margin-right: auto; }
+.panel-bar :is(select, #share-output) { min-height: 32px; padding: 3px 8px; border: 0; border-radius: 8px; background: none; font-size: 14px; }
+.panel-bar :is(select, #share-output):hover { background: var(--raised); }
+.panel-bar option { background: var(--surface); }
+.terminals { flex: 1; min-height: 0; overflow: hidden; padding: 8px 4px 6px 12px; background: #101113; }
+.site-note { padding: 16px; color: var(--muted); }
+.site-pages { position: relative; flex: 1; min-height: 0; }
+.site-pages.loading::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 1; height: 2px; background: var(--accent); }
+webview { position: absolute; inset: 0; width: 100%; height: 100%; background: #fff; visibility: hidden; }
+webview.current { visibility: visible; }
+#site-view:has(#site-problem:not([hidden])) webview { visibility: hidden; }
 .prose > * + .run-command { display: block; margin-top: 8px; }
 .command-text { margin: 14px 0; padding: 14px 16px; max-height: 40vh; overflow: auto; border-radius: 8px; background: var(--code); font: 14px/1.5 Consolas, ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 #command-warning { margin-bottom: 18px; }
@@ -218,6 +242,8 @@ dialog .form-error:not(:empty) { margin-bottom: 16px; }
   .side-open #open-side { display: grid; }
   .topbar { padding-inline: 8px; }
   .log, .composer { padding-inline: 12px; }
+  .side-panel { position: fixed; inset: 0; z-index: 3; width: 100% !important; border: 0; }
+  .panel-edge { display: none; }
   .message.user { max-width: 88%; }
   .composer textarea, .field :is(input, select, textarea), .search input { font-size: 16px; }
   dialog { padding: 18px; }

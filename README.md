@@ -7,7 +7,7 @@ An AI chat app that runs in your browser, or as a Windows app. Add your own API 
 - Create images, sound and video
 - Use OpenAI, OpenRouter, Hugging Face, Claude or any OpenAI-compatible provider
 
-The web page needs no installation and no server. The Windows app is optional and adds a command window.
+The web page needs no installation and no server. The Windows app is optional and adds commands and websites at the side of the chat.
 
 ## Start
 
@@ -18,9 +18,25 @@ The web page needs no installation and no server. The Windows app is optional an
 
 You can also host the folder on any static web host, such as GitHub Pages.
 
+## Run on localhost with Docker (optional)
+
+With [Docker Desktop](https://www.docker.com/products/docker-desktop/) running, open a terminal in this folder and run:
+
+```
+docker compose up -d --build
+```
+
+Then open <http://localhost:8080>. To stop it, run `docker compose down`.
+
+- It uses your `setting` folder. After changing `setting.js`, reload the page.
+- After updating BEWbot's code, run the first command again.
+- Only your own computer can open it. Do not remove `127.0.0.1` from `docker-compose.yml`, or others on your network could read a key in `setting.js`.
+- If port 8080 is taken, create a file named `.env` containing `BEWBOT_PORT=8090`, then use that port instead.
+- Like the web page, it has no commands or websites panel.
+
 ## Windows app (optional)
 
-The app is the same BEWbot in its own window, plus a command window with Command Prompt and PowerShell. The web page has no command window, because browsers do not allow it.
+The app is the same BEWbot in its own window, plus a panel at the side of the chat for commands and websites. The web page has no such panel, because browsers do not allow a page to run commands or show most other websites.
 
 To run it from this project, install [Node.js](https://nodejs.org) 22.12 or later, then run:
 
@@ -31,14 +47,21 @@ npm run app
 
 The first run downloads Electron, which is over 100 MB.
 
-To make an installer, run `npm run build`. It appears in the `dist` folder as `BEWbot-Setup-1.0.0.exe`. The installer is not signed, so Windows may show a warning before it opens.
+To make an installer, run `npm run build`. It appears in the `dist` folder as `BEWbot-Setup-1.1.0.exe`. The installer is not signed, so Windows may show a warning before it opens.
 
 **Command window**
 
-- Open it with the button at the top right.
+- Open the side panel with the button at the top right. Drag its edge to change the width. **Commands** has Command Prompt and PowerShell.
 - When a reply suggests a command, a **Run** button appears under it. BEWbot shows you the full command and runs it only after you click **Run**.
 - Commands run with your own Windows permissions and can change or delete files. Do not run one you do not understand.
 - The AI does not see the output unless you click **Add output to message** and send it. Check it for private information first.
+
+**Websites**
+
+- Click **+** in the side panel, then type an address, such as `example.com` or `localhost:3000`. Anything else is searched on DuckDuckGo.
+- Links in replies open here too. The button beside the address opens the page in your normal browser.
+- Websites cannot use the command window, your key or your conversations. The AI cannot see them.
+- Sign-ins are kept in the app, separate from your normal browser.
 
 The installed app keeps its own `setting` folder. Open it from the menu: **File > Open setting folder**. The app and the web page do not share conversations or settings.
 
@@ -107,7 +130,8 @@ Git ignores `setting.js`, so your key is not uploaded with the project. If you p
 | `chats.js` | Saves conversations in the browser |
 | `markdown.js` | Formats the replies safely |
 | `setting/` | Your own key and instructions |
-| `desktop/` | Windows app and command window |
+| `desktop/` | Windows app, with the commands and websites panel |
+| `Dockerfile`, `docker-compose.yml`, `docker/` | Runs the web page on localhost with Docker |
 | `package.json` | Tools for running and building the Windows app |
 
 ## Licence

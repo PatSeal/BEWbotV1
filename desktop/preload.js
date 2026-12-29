@@ -8,5 +8,7 @@ contextBridge.exposeInMainWorld("bewbotDesktop", {
   write: (shell, text) => ipcRenderer.send("terminal:write", shell, text),
   resize: (shell, columns, rows) => ipcRenderer.send("terminal:resize", shell, columns, rows),
   onData: (listener) => { ipcRenderer.on("terminal:data", (event, shell, data) => listener(shell, data)); },
+  openOutside: (url) => ipcRenderer.send("site:outside", url),
+  onOpenSite: (listener) => { ipcRenderer.on("site:open", (event, url) => listener(url)); },
   onExit: (listener) => { ipcRenderer.on("terminal:exit", (event, shell) => listener(shell)); },
 });

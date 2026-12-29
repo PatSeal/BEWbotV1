@@ -1,0 +1,10 @@
+*
+!index.html
+!style.css
+!app.js
+!chats.js
+!markdown.js
+!providers.js
+!desktop/side.js
+!desktop/terminal.js
+!docker/nginx.conf

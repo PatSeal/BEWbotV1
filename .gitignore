@@ -4,3 +4,6 @@ setting/setting.js
 # Desktop app tools and builds
 node_modules/
 dist/
+
+# Your own Docker port
+.env

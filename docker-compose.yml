@@ -1,0 +1,9 @@
+services:
+  bewbot:
+    build: .
+    ports:
+      # 127.0.0.1 means only this computer can open it. Keep it, because setting.js can hold your key.
+      - "127.0.0.1:${BEWBOT_PORT:-8080}:80"
+    volumes:
+      - ./setting:/usr/share/nginx/html/setting:ro
+    restart: unless-stopped
