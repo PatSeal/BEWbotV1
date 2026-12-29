@@ -1,0 +1,3 @@
+.terminal-box { height: 100%; }
+.xterm { height: 100%; }
+.xterm .xterm-viewport { background-color: #101113; overflow: hidden; }

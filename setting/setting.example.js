@@ -8,7 +8,7 @@
 // Never share or upload setting.js after you put your key in it.
 
 window.BEWBOT_SETTING = {
-  // "openai", "openrouter" or "custom"
+  // "openai", "openrouter", "huggingface", "claude" or "custom"
   provider: "openai",
 
   // Only for "custom", for example "http://localhost:11434/v1"
@@ -16,7 +16,14 @@ window.BEWBOT_SETTING = {
 
   apiKey: "",
 
+  // The chat model
   model: "",
+
+  // Optional. Left empty, BEWbot uses a common model from your provider.
+  imageModel: "",
+  soundModel: "",
+  voice: "",
+  videoModel: "",
 
   // How the bot should behave. You can use as many lines as you like.
   // Keep the ` marks at the start and end, and do not use ` inside the text.

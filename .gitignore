@@ -1,2 +1,6 @@
 # Holds your private API key
 setting/setting.js
+
+# Desktop app tools and builds
+node_modules/
+dist/

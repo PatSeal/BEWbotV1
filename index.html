@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A simple AI chatbot that runs in your browser with your own API key.">
+  <meta name="description" content="An AI chatbot that runs in your browser with your own API key.">
   <title>BEWbot</title>
   <link rel="icon" href="data:,">
   <script>
@@ -18,36 +18,107 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
+  <svg hidden>
+    <symbol id="i-panel" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M8 3.5v13"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></symbol>
+    <symbol id="i-up" viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 20 20"><rect x="5.5" y="5.5" width="9" height="9" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-more" viewBox="0 0 20 20"><path d="M4.5 10h.01M10 10h.01M15.5 10h.01" stroke-width="2.6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 20 20"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M6 8l2.5 2L6 12M10.5 12.5H14"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></symbol>
+  </svg>
+
+  <aside id="sidebar" class="sidebar" aria-label="Conversations">
+    <div class="side-top">
       <h1>BEWbot</h1>
-      <span id="model-label" class="model-label"></span>
+      <button type="button" id="close-side" class="icon" aria-label="Hide side panel" title="Hide side panel"><svg><use href="#i-panel"/></svg></button>
     </div>
-    <nav class="actions" aria-label="Chat controls">
-      <button type="button" id="new-chat" class="quiet">New chat</button>
-      <button type="button" id="theme" class="quiet"></button>
-      <button type="button" id="open-settings" class="quiet">Settings</button>
-    </nav>
-  </header>
-
-  <p id="setting-notice" class="notice" role="alert" hidden></p>
-
-  <main id="scroller">
-    <div id="empty" class="empty">
-      <h2 id="empty-title"></h2>
-      <p id="empty-text"></p>
-      <button type="button" id="empty-action" class="primary">Add your API key</button>
+    <button type="button" id="new-chat" class="side-row"><svg><use href="#i-plus"/></svg>New chat</button>
+    <label class="side-row search">
+      <svg><use href="#i-search"/></svg>
+      <input id="search" type="search" placeholder="Search" aria-label="Search conversations" autocomplete="off">
+    </label>
+    <nav id="chat-list" class="chat-list" aria-label="Saved conversations"></nav>
+    <div class="side-bottom">
+      <button type="button" id="open-settings" class="side-row"><svg><use href="#i-sliders"/></svg>Settings</button>
+      <button type="button" id="theme" class="icon"><svg><use href="#i-theme"/></svg></button>
     </div>
-    <div id="log" class="log" role="log" aria-label="Conversation"></div>
-  </main>
+  </aside>
+  <div id="backdrop" class="backdrop"></div>
 
-  <form id="composer" class="composer">
-    <div class="composer-box">
-      <label for="input" class="sr-only">Message</label>
-      <textarea id="input" rows="1" placeholder="Type a message"></textarea>
-      <button type="submit" id="send" class="primary">Send</button>
-    </div>
-  </form>
+  <div class="page">
+    <header class="topbar">
+      <button type="button" id="open-side" class="icon" aria-label="Show side panel" title="Show side panel"><svg><use href="#i-panel"/></svg></button>
+      <h2 id="chat-title"></h2>
+      <button type="button" id="chat-menu-button" class="icon" popovertarget="chat-menu" aria-label="Conversation options" title="Conversation options"><svg><use href="#i-more"/></svg></button>
+      <div id="chat-menu" class="menu" popover>
+        <button type="button" id="pin-chat">Pin</button>
+        <button type="button" id="rename-chat">Rename</button>
+        <button type="button" id="delete-chat" class="danger">Delete</button>
+      </div>
+      <button type="button" id="open-terminal" class="icon desktop-only" aria-label="Command window" title="Command window" aria-expanded="false" hidden><svg><use href="#i-terminal"/></svg></button>
+    </header>
+
+    <p id="setting-notice" class="notice" role="alert" hidden></p>
+
+    <main id="scroller">
+      <div id="empty" class="empty">
+        <h2 id="empty-title"></h2>
+        <p id="empty-text"></p>
+        <button type="button" id="empty-action" class="primary"></button>
+      </div>
+      <div id="log" class="log" role="log" aria-label="Conversation"></div>
+    </main>
+
+    <form id="composer" class="composer">
+      <p id="composer-error" class="form-error" role="alert"></p>
+      <div class="composer-box">
+        <div id="attached" class="files"></div>
+        <div class="composer-row">
+          <button type="button" id="attach" class="icon" aria-label="Attach files" title="Attach files"><svg><use href="#i-plus"/></svg></button>
+          <input id="file-input" type="file" multiple hidden>
+          <label for="input" class="sr-only">Message</label>
+          <textarea id="input" rows="1"></textarea>
+          <button type="submit" id="send" class="icon send"><svg><use id="send-icon" href="#i-up"/></svg></button>
+        </div>
+      </div>
+      <div class="composer-foot">
+        <label for="mode" class="sr-only">What to create</label>
+        <select id="mode"></select>
+        <span id="mode-hint"></span>
+        <button type="button" id="model-label" class="model-label" title="Change the model"></button>
+      </div>
+    </form>
+
+    <!-- Only used by the Windows app -->
+    <section id="terminal-panel" class="terminal-panel" aria-label="Command window" hidden>
+      <div class="terminal-top">
+        <label for="shell" class="sr-only">Command window type</label>
+        <select id="shell">
+          <option value="cmd">Command Prompt</option>
+          <option value="powershell">PowerShell</option>
+        </select>
+        <button type="button" id="share-output">Add output to message</button>
+        <button type="button" id="close-terminal">Hide</button>
+      </div>
+      <div id="terminals" class="terminals"></div>
+    </section>
+  </div>
+
+  <dialog id="run-command" aria-labelledby="command-title">
+    <form method="dialog">
+      <h2 id="command-title">Run this command?</h2>
+      <p id="command-shell"></p>
+      <pre id="command-text" class="command-text" tabindex="0"></pre>
+      <p id="command-warning"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="" id="command-cancel">Cancel</button>
+        <button type="submit" value="ok" id="command-ok" class="primary">Run</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="settings" aria-labelledby="settings-title">
     <form id="settings-form" novalidate>
@@ -56,11 +127,8 @@
 
       <div class="field">
         <label for="provider">AI provider</label>
-        <select id="provider">
-          <option value="openai">OpenAI</option>
-          <option value="openrouter">OpenRouter</option>
-          <option value="custom">Other (OpenAI-compatible)</option>
-        </select>
+        <select id="provider"></select>
+        <p id="provider-note" class="help"></p>
       </div>
 
       <div class="field" id="url-field">
@@ -76,26 +144,74 @@
       </div>
 
       <div class="field">
-        <label for="model">Model</label>
+        <label for="model">Chat model</label>
         <div class="row">
           <input id="model" type="text" list="model-list" placeholder="Model name" autocomplete="off" spellcheck="false">
           <button type="button" id="load-models">Load models</button>
         </div>
         <datalist id="model-list"></datalist>
-        <p id="model-status" class="help" role="status">Load the list, then pick a chat model or type its name.</p>
+        <p id="model-status" class="help" role="status">Load the list, then pick a model or type its name.</p>
       </div>
 
       <div class="field">
         <label for="instructions">Bot instructions (optional)</label>
-        <textarea id="instructions" rows="5" placeholder="Example: You are a friendly assistant for a book shop. Keep answers short."></textarea>
+        <textarea id="instructions" rows="4" placeholder="Example: You are a friendly assistant for a book shop. Keep answers short."></textarea>
       </div>
 
-      <p id="settings-error" class="form-error" role="alert"></p>
+      <details id="media-settings">
+        <summary>Image, sound and video models</summary>
+        <div class="field" data-kind="image">
+          <label for="image-model">Image model</label>
+          <input id="image-model" type="text" list="image-list" autocomplete="off" spellcheck="false">
+          <datalist id="image-list"></datalist>
+        </div>
+        <div class="field" data-kind="sound">
+          <label for="sound-model">Sound model</label>
+          <input id="sound-model" type="text" list="sound-list" autocomplete="off" spellcheck="false">
+          <datalist id="sound-list"></datalist>
+        </div>
+        <div class="field" id="voice-field">
+          <label for="voice">Voice (optional)</label>
+          <input id="voice" type="text" list="voice-list" placeholder="Default voice" autocomplete="off" spellcheck="false">
+          <datalist id="voice-list"></datalist>
+        </div>
+        <div class="field" data-kind="video">
+          <label for="video-model">Video model</label>
+          <input id="video-model" type="text" list="video-list" autocomplete="off" spellcheck="false">
+          <datalist id="video-list"></datalist>
+        </div>
+      </details>
 
+      <p id="settings-error" class="form-error" role="alert"></p>
       <div class="dialog-actions">
         <button type="button" id="delete-key" class="quiet danger">Delete saved key</button>
         <button type="button" id="cancel-settings">Cancel</button>
         <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rename" aria-labelledby="rename-title">
+    <form method="dialog">
+      <h2 id="rename-title">Rename conversation</h2>
+      <div class="field">
+        <label for="rename-input" class="sr-only">Name</label>
+        <input id="rename-input" type="text" maxlength="100" autocomplete="off">
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-rename">Cancel</button>
+        <button type="submit" value="ok" class="primary">Rename</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-delete" aria-labelledby="delete-title">
+    <form method="dialog">
+      <h2 id="delete-title">Delete this conversation?</h2>
+      <p>Its messages, images, sound and video will be removed from this browser. This cannot be undone.</p>
+      <div class="dialog-actions">
+        <button type="submit" value="">Cancel</button>
+        <button type="submit" value="ok" class="danger">Delete</button>
       </div>
     </form>
   </dialog>
@@ -109,6 +225,9 @@
   <script>window.removeEventListener("error", window.settingFileFailed);</script>
 
   <script src="markdown.js"></script>
+  <script src="providers.js"></script>
+  <script src="chats.js"></script>
+  <script src="desktop/terminal.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

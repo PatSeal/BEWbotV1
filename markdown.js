@@ -1,7 +1,7 @@
 // Turns the Markdown that AI models write into page elements.
 // It never uses innerHTML, so a reply cannot inject HTML or scripts.
 (function () {
-  const FENCE = /^\s*(`{3,}|~{3,})/;
+  const FENCE = /^\s*(`{3,}|~{3,})\s*([\w-]*)/;
   const HEADING = /^#{1,6}\s+(.*)$/;
   const LIST_ITEM = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
   const QUOTE = /^\s*>\s?/;
@@ -80,6 +80,7 @@
         const pre = document.createElement("pre");
         const code = document.createElement("code");
         pre.tabIndex = 0;
+        if (match[2]) pre.dataset.language = match[2].toLowerCase();
         code.textContent = body.join("\n");
         pre.append(code);
         out.append(pre);

@@ -1,17 +1,79 @@
 # BEWbot
 
-A simple AI chatbot that runs in your browser. Add your own API key, choose a model, tell the bot how to behave, and chat.
+An AI chat app that runs in your browser, or as a Windows app. Add your own API key, choose a model and start.
 
-There is nothing to install and no server to run.
+- Chat with many conversations, saved in a side panel with search, pin and rename
+- Attach images, music, video, PDF files and text files
+- Create images, sound and video
+- Use OpenAI, OpenRouter, Hugging Face, Claude or any OpenAI-compatible provider
+
+The web page needs no installation and no server. The Windows app is optional and adds a command window.
 
 ## Start
 
 1. Download or clone this project.
-2. Open `index.html` in your browser.
+2. Open `index.html` in a recent version of Chrome or Edge.
 3. Click **Add your API key** and choose your provider.
 4. Paste your key, click **Load models**, choose a chat model and save.
 
 You can also host the folder on any static web host, such as GitHub Pages.
+
+## Windows app (optional)
+
+The app is the same BEWbot in its own window, plus a command window with Command Prompt and PowerShell. The web page has no command window, because browsers do not allow it.
+
+To run it from this project, install [Node.js](https://nodejs.org) 22.12 or later, then run:
+
+```
+npm install
+npm run app
+```
+
+The first run downloads Electron, which is over 100 MB.
+
+To make an installer, run `npm run build`. It appears in the `dist` folder as `BEWbot-Setup-1.0.0.exe`. The installer is not signed, so Windows may show a warning before it opens.
+
+**Command window**
+
+- Open it with the button at the top right.
+- When a reply suggests a command, a **Run** button appears under it. BEWbot shows you the full command and runs it only after you click **Run**.
+- Commands run with your own Windows permissions and can change or delete files. Do not run one you do not understand.
+- The AI does not see the output unless you click **Add output to message** and send it. Check it for private information first.
+
+The installed app keeps its own `setting` folder. Open it from the menu: **File > Open setting folder**. The app and the web page do not share conversations or settings.
+
+## What each provider can do
+
+You can attach:
+
+| Provider | Images | PDF | Music and sound | Video |
+| --- | --- | --- | --- | --- |
+| OpenAI | Yes | Yes | MP3 and WAV | No |
+| OpenRouter | Yes | Yes | Yes | Yes |
+| Hugging Face | Yes | No | No | No |
+| Claude | Yes | Yes | No | No |
+| Other | Depends | Depends | Depends | Depends |
+
+This also depends on the chat model you choose. With OpenAI, sound needs an audio model such as `gpt-audio-1.5`. Text files work with every provider. PDF, music and video files can be up to 20 MB.
+
+You can create:
+
+| Provider | Images | Sound | Video |
+| --- | --- | --- | --- |
+| OpenAI | Yes | Yes | No |
+| OpenRouter | Yes | Yes | Yes |
+| Hugging Face | Yes | Yes | Yes |
+| Claude | No | No | No |
+| Other | Depends | Depends | No |
+
+- **Create** something with the menu under the message box. For an image, you can attach a picture to change it (not with Hugging Face).
+- **Sound** means speech: an AI voice reads your words. **Listen**, under a reply, reads that reply aloud.
+- **Video** can take several minutes. Keep the page open until it is ready.
+- Created images, sound and video are not sent back to the chat model in later messages.
+- Hugging Face needs a token with the "Inference Providers" permission. Images, sound and video use its partner fal.ai.
+- An "Other" provider must allow requests from web pages (CORS).
+
+Your provider charges you for what you use. Images and video usually cost more than chat.
 
 ## The setting folder
 
@@ -25,24 +87,13 @@ Anything you fill in there is used first. Anything you leave empty can still be 
 
 Git ignores `setting.js`, so your key is not uploaded with the project. If you put BEWbot on a website another way, leave `setting.js` out, because every visitor could read it.
 
-## Providers
-
-| Provider | What you need |
-| --- | --- |
-| OpenAI | An OpenAI API key |
-| OpenRouter | An OpenRouter API key |
-| Other | The address of any OpenAI-compatible API, including one on your own computer |
-
-An "Other" provider must allow requests from web pages (CORS). If BEWbot cannot reach it, check that setting first.
-
-Your provider may charge you for the messages you send.
-
-## Your key
+## Your key and conversations
 
 - Your key goes from your browser straight to the provider you chose.
-- By default it is forgotten when you close the tab. Tick **Remember the key on this device** to keep it.
+- By default the key is forgotten when you close the tab. Tick **Remember the key on this device** to keep it.
 - A remembered key is stored unencrypted in your browser. Do not use that option on a shared computer.
 - `setting/setting.js` is the only file your key should ever be in. Never put it in `setting.example.js`.
+- Conversations and their files are saved in your browser on this device, unencrypted. Delete the ones you do not want to keep. Clearing your browser data removes them all.
 - BEWbot is made for each person to use their own key, not for sharing one key with all visitors.
 
 ## Files
@@ -51,9 +102,13 @@ Your provider may charge you for the messages you send.
 | --- | --- |
 | `index.html` | Page structure |
 | `style.css` | Layout and colours |
-| `app.js` | Chat, settings and AI requests |
+| `app.js` | Conversations, message box and Settings screen |
+| `providers.js` | Requests to each AI provider |
+| `chats.js` | Saves conversations in the browser |
 | `markdown.js` | Formats the replies safely |
 | `setting/` | Your own key and instructions |
+| `desktop/` | Windows app and command window |
+| `package.json` | Tools for running and building the Windows app |
 
 ## Licence
 

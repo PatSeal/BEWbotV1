@@ -1,0 +1,61 @@
+{
+  "name": "bewbot",
+  "productName": "BEWbot",
+  "version": "1.0.0",
+  "description": "An AI chat app that uses your own API key.",
+  "author": "BEWbot contributors",
+  "license": "MIT",
+  "private": true,
+  "main": "desktop/main.js",
+  "scripts": {
+    "app": "electron .",
+    "build": "electron-builder --win"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "node-pty": "1.1.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.bewbot",
+    "npmRebuild": false,
+    "files": [
+      "index.html",
+      "style.css",
+      "app.js",
+      "chats.js",
+      "markdown.js",
+      "providers.js",
+      "setting/setting.example.js",
+      "desktop/*",
+      "LICENSE",
+      "!node_modules/node-pty/{deps,src,third_party,scripts,typings}",
+      "!node_modules/node-pty/prebuilds/{darwin-*,win32-arm64}",
+      "!node_modules/node-addon-api",
+      "!**/*.pdb",
+      "!node_modules/@xterm/xterm/{src,typings}",
+      "!**/*.map"
+    ],
+    "asarUnpack": [
+      "node_modules/node-pty/**"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "desktop"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "desktop/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "BEWbot-Setup-${version}.${ext}"
+    },
+    "publish": null
+  }
+}
