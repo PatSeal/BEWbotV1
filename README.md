@@ -1,3 +1,5 @@
+<img src="docs/icon.png" alt="BEWbot icon: a sleepy, hand-drawn cloud face" width="160">
+
 # BEWbot
 
 An AI chat app that runs in your browser, or as a Windows app. Add your own API key, choose a model and start.
@@ -15,6 +17,8 @@ The web page needs no installation and no server. The Windows app is optional an
 2. Open `index.html` in a recent version of Chrome or Edge.
 3. Click **Add your API key** and choose your provider.
 4. Paste your key, click **Load models**, choose a chat model and save.
+
+To give the bot instructions, type them in **Settings**, or click **Upload .txt file** there. The file replaces what is in the box, and you can edit it before saving. It can be up to 100 KB, but short is better: instructions are sent with every message, and your provider charges for them.
 
 You can also host the folder on any static web host, such as GitHub Pages.
 
@@ -47,7 +51,7 @@ npm run app
 
 The first run downloads Electron, which is over 100 MB.
 
-To make an installer, run `npm run build`. It appears in the `dist` folder as `BEWbot-Setup-1.2.0.exe`. The installer is not signed, so Windows may show a warning before it opens.
+To make an installer, run `npm run build`. It appears in the `dist` folder as `BEWbot-Setup-1.3.0.exe`. The installer is not signed, so Windows may show a warning before it opens.
 
 **Slow PCs**
 

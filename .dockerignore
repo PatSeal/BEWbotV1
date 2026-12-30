@@ -5,6 +5,7 @@
 !chats.js
 !markdown.js
 !providers.js
+!desktop/icon.ico
 !desktop/side.js
 !desktop/terminal.js
 !docker/nginx.conf

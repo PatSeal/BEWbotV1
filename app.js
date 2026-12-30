@@ -915,6 +915,8 @@
     $("delete-key").hidden = !apiKey || connectionInFile;
     $("file-note").hidden = Object.keys(fromFile).length === 0;
     $("settings-error").textContent = "";
+    $("instructions-status").textContent = "";
+    $("load-instructions").disabled = "instructions" in fromFile;
     fitToProvider();
     $("media-settings").open = kind in MODEL_LISTS && kind !== "text";
     dialog.showModal();
@@ -938,6 +940,32 @@
   $("sound-model").addEventListener("change", () => {
     if (!("voice" in fromFile)) $("voice").value = "";
     fillVoices();
+  });
+
+  // Puts a text file in the instructions box, where it can still be changed before saving.
+  async function loadInstructions(file) {
+    const status = $("instructions-status");
+    if (!/\.txt$/i.test(file.name)) { status.textContent = "Choose a .txt file."; return; }
+    if (file.size > 100e3) { status.textContent = "This file is too large. Instructions can be up to 100 KB."; return; }
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      // Older versions of Notepad can save as UTF-16, which starts with these two bytes.
+      const isUtf16 = bytes[0] === 0xff && bytes[1] === 0xfe;
+      const text = new TextDecoder(isUtf16 ? "utf-16le" : "utf-8", { fatal: true }).decode(bytes).trim();
+      if (text.includes("\0")) throw new Error("not text");
+      if (!text) { status.textContent = "This file is empty."; return; }
+      $("instructions").value = text;
+      status.textContent = `Loaded "${file.name}". Save to use it.`;
+    } catch {
+      status.textContent = "This file could not be read. In Notepad, use Save as and choose UTF-8.";
+    }
+  }
+
+  $("load-instructions").addEventListener("click", () => $("instructions-file").click());
+  $("instructions-file").addEventListener("change", (event) => {
+    const [file] = event.target.files;
+    event.target.value = "";
+    if (file) loadInstructions(file);
   });
 
   $("load-models").addEventListener("click", async () => {

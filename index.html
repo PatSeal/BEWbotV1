@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An AI chatbot that runs in your browser with your own API key.">
   <title>BEWbot</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="desktop/icon.ico">
   <script>
     // Runs before the page is drawn, so dark mode does not flash white.
     (function () {
@@ -186,6 +186,11 @@
       <div class="field">
         <label for="instructions">Bot instructions (optional)</label>
         <textarea id="instructions" rows="4" placeholder="Example: You are a friendly assistant for a book shop. Keep answers short."></textarea>
+        <div class="instructions-file">
+          <button type="button" id="load-instructions">Upload .txt file</button>
+          <span id="instructions-status" class="help" role="status"></span>
+        </div>
+        <input id="instructions-file" type="file" accept=".txt,text/plain" hidden>
       </div>
 
       <details id="media-settings">

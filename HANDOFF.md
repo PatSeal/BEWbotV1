@@ -20,8 +20,9 @@ Each way keeps its own conversations and settings.
 
 1. Click **Add your API key**, choose your provider and paste the key.
 2. Click **Load models**, choose a chat model and save.
-3. Send a short message to check that it works.
-4. Try images, sound or video after that. They usually cost more.
+3. Optional: type bot instructions in **Settings**, or upload them as a `.txt` file.
+4. Send a short message to check that it works.
+5. Try images, sound or video after that. They usually cost more.
 
 You can keep your key and instructions in a file instead: copy `setting/setting.example.js` to `setting/setting.js` and fill it in.
 
@@ -82,12 +83,12 @@ To release a new version of the Windows app:
 2. Run `npm install`, then `npm run build`.
 3. Test the installer from the `dist` folder. Git ignores this folder, so share the installer through a GitHub release.
 
-## Status of version 1.2.0
+## Status of version 1.3.0
 
 Tested with a stand-in for the AI provider:
 
 - The Windows app in normal and light mode, and with its page slowed down 6 times
-- Installing, running and uninstalling on Windows 11
+- Installing, running and uninstalling on Windows 11 (version 1.2.0)
 - The web page in Firefox 115 and Chromium 108, and through Docker
 
 Not tested yet:

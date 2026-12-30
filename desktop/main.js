@@ -63,6 +63,7 @@ const FILES = {
   "/markdown.js": "markdown.js",
   "/providers.js": "providers.js",
   "/desktop/side.js": "desktop/side.js",
+  "/desktop/icon.ico": "desktop/icon.ico",
   "/desktop/terminal.js": "desktop/terminal.js",
   "/desktop/terminal.css": "desktop/terminal.css",
   "/vendor/xterm.js": "node_modules/@xterm/xterm/lib/xterm.js",
@@ -181,7 +182,7 @@ function openWindow() {
     minHeight: 500,
     show: false,
     backgroundColor: "#1b1c1f",
-    icon: path.join(__dirname, "icon.png"),
+    icon: path.join(__dirname, "icon.ico"),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
